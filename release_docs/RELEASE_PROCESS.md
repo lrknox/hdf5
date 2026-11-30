@@ -33,6 +33,8 @@ For more information on the HDF5 versioning and backward and forward compatibili
 ### 2. Perform Software Maintenance (Software Developers | Product Manager | Release Manager)
 
 ### 3. Prepare Release Notes (Release Manager)
+The entries in the Breaking Changes, Deprecations, New Features & Improvements, Bug Fixes and Support for new platforms sections of [CHANGELOG.md][u1] are generated from the fragments in [release_docs/changes][u18] by `bin/make_changelog` (see the README there). Correct an entry by editing its fragment, not CHANGELOG.md. Run `bin/make_changelog` to bring CHANGELOG.md up to date before reviewing it. The Executive Summary, Platforms Tested and Known Problems sections are edited directly.
+
 1. Confirm that all non-trivial changes made to the source are reflected in the release notes. Verify the following:
     - [HDF5 Milestones Projects](https://github.com/HDFGroup/hdf5/milestones)
     - Each entry in [CHANGELOG.md][u1] traces to one or more resolved GH issues marked with FixVersion="X.Y.Z".
@@ -170,11 +172,14 @@ For more information on the HDF5 versioning and backward and forward compatibili
 
 ### 9. Finalize Release Notes (Release Manager)
 1. Perform a final review of release notes and ensure that any new changes made to the source, any new known issues discovered, and any additional tests run since the code freeze have been reflected in CHANGELOG.md and other appropriate in-source documentation files (INSTALL_*, etc.). (Refer to the sub-steps of step 3 for what to check).
-2. Update the [CHANGELOG.md][u1] in the **support** branch (i.e. hdf5_X_Y) to remove entries in “Bugs fixed” and “New Features” sections and increment the version number for the following release (“Bug fixes since X.Y.Z” - occurs twice).
+2. Reset the [CHANGELOG.md][u1] in the **support** branch (i.e. hdf5_X_Y) for the following release: delete the released fragments, regenerate the (now empty) entry sections, and update the version number and hand-written sections. Keep `release_docs/changes/README.md` and the BEGIN/END GENERATED CHANGELOG ENTRIES markers. Do the same in **develop** for the fragments released from it.
     - `$ git checkout hdf5_X_Y`
-    - `$ vi CHANGELOG.md # update CHANGELOG.md to clear it out`
-    - `$ git commit -m "Reset CHANGELOG.md in preparation for the next release."`
+    - `$ git rm -r release_docs/changes/breaking release_docs/changes/deprecation release_docs/changes/feature release_docs/changes/bugfix release_docs/changes/platform`
+    - `$ bin/make_changelog`
+    - `$ vi release_docs/CHANGELOG.md # update the version and the hand-written sections`
+    - `$ git commit -a -m "Reset CHANGELOG.md in preparation for the next release."`
     - `$ git push`
+    - A pull request for this change needs the `skip-changelog` label.
 3. Update Release Notes in **release** branch (Release Manager)
 
 ### 10. Package and Distribute Release (Release Manager)
@@ -231,3 +236,4 @@ For more information on the HDF5 versioning and backward and forward compatibili
 [u15]: https://github.com/HDFGroup/hdf5/releases/tag/snapshot
 [u16]: https://github.com/HDFGroup/hdf5/wiki/HDF5-Version-Numbers-and-Branch-Strategy
 [u17]: https://github.com/HDFGroup/hdf5/blob/develop/docs/USING_CMake_Examples.md
+[u18]: https://github.com/HDFGroup/hdf5/blob/develop/release_docs/changes/README.md

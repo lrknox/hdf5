@@ -112,6 +112,17 @@ jobs:
           subrelease=$(grep '^#define H5_VERS_SUBRELEASE' src/H5public.h | cut -d'"' -f2)
           echo "SOURCE_TAG=${major}.${minor}.${release}${subrelease}" >> $GITHUB_OUTPUT
 
+      # Render the fragments in release_docs/changes/ into CHANGELOG.md so the
+      # tarballs carry every merged entry, even if the scheduled
+      # regeneration has not committed them yet. bin/release packages the
+      # working tree, so this does not need to be committed.
+      - name: Regenerate CHANGELOG.md from fragments
+        run: |
+          cd "$GITHUB_WORKSPACE/hdfsrc"
+          if [ -f bin/make_changelog ]; then
+            python3 bin/make_changelog
+          fi
+
       - name: Set file base name
         id: set-file-base
         run: |
@@ -199,7 +210,7 @@ jobs:
 
       - name: Create description for release/snapshot from "Executive Summary" section of CHANGELOG.md
         run: |
-          sed -n '/^# .* Executive Summary: HDF5 Version .*/,/^# .* Breaking Changes/p'  ./hdfsrc/release_docs/CHANGELOG.md | sed '$d' > description.txt
+          sed -n '/^# .* Executive Summary: HDF5 Version .*/,/^# .* Breaking Changes/p'  ./hdfsrc/release_docs/CHANGELOG.md | sed '$d' | grep -v '^<!-- BEGIN GENERATED CHANGELOG ENTRIES' > description.txt
 
       - name: List files in the repository
         run: |

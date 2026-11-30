@@ -270,7 +270,25 @@ For a pull request to be accepted, it must satisfy:
   - Machine independence (data readable across all platforms).
   - Binary compatibility for maintenance releases (no changes to public APIs/structures).
 * **Documentation:** New features must be properly documented. This includes using Doxygen
-    and providing information in release documents such as `CHANGELOG.md`.
+    and describing the change in a changelog fragment under `release_docs/changes/`
+    (see [Changelog Entries](#changelog-entries)).
+
+### Changelog Entries
+
+Do not edit the entries in `release_docs/CHANGELOG.md` directly. Describe your change
+in a new file, a *fragment*, under `release_docs/changes/`, for example
+`release_docs/changes/bugfix/library/6655-filter-pipeline-max-nfilters.md`.
+The directory names the section the entry belongs in, and the file holds the text of
+the entry. Because each pull request adds its own file, pull requests do not conflict
+over `CHANGELOG.md`. The fragments are rendered into `CHANGELOG.md` automatically.
+
+See [`release_docs/changes/README.md`](release_docs/changes/README.md) for the
+directory layout, file naming rules, and an example. Run `bin/make_changelog --check`
+to validate your fragment and `bin/make_changelog --draft` to see how it renders.
+
+The "Changelog" check fails for a pull request that adds no fragment. Pull requests
+that need no entry (CI, test-only, or other internal changes) can be given the
+`skip-changelog` label by a maintainer.
 
 ### Branching Strategy
 
@@ -413,7 +431,7 @@ Before submitting your pull request, verify:
 - [ ] API changes follow compatibility guidelines.
 
 ### Documentation
-- [ ] Change described in `release_docs/CHANGELOG.md`.
+- [ ] Change described in a fragment under `release_docs/changes/` (see [Changelog Entries](#changelog-entries)).
 - [ ] New functions documented with Doxygen in public headers.
 - [ ] New features documented for HDF5 community.
 

@@ -10,6 +10,48 @@ permissions:
     contents: read
 
 jobs:
+  # Render the fragments in release_docs/changes/ into the generated block of
+  # release_docs/CHANGELOG.md and commit the result when it changed, i.e. when
+  # pull requests adding or changing fragments were merged since the last run.
+  # Pushing to a protected branch needs a token that may bypass the branch
+  # protection rules, supplied as the CHANGELOG_PUSH_TOKEN secret.
+  regenerate-changelog:
+    name: Regenerate CHANGELOG.md from fragments
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # In order to push the regenerated CHANGELOG.md
+    if: "github.repository_owner == 'HDFGroup'"
+    steps:
+      - name: Get Sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.CHANGELOG_PUSH_TOKEN || github.token }}
+          persist-credentials: true # Needed to push the regenerated file
+
+      - name: Regenerate and push CHANGELOG.md
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Retry in case a pull request merges between the checkout and the push
+          for attempt in 1 2 3; do
+            git fetch origin "$BRANCH"
+            git reset --hard "origin/$BRANCH"
+            python3 bin/make_changelog
+            if git diff --quiet -- release_docs/CHANGELOG.md; then
+              echo "release_docs/CHANGELOG.md is up to date"
+              exit 0
+            fi
+            git add release_docs/CHANGELOG.md
+            git commit -m "Regenerate CHANGELOG.md from release_docs/changes [skip ci]"
+            if git push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+            echo "Push failed (attempt $attempt); retrying"
+          done
+          exit 1
+
   daily-build:
     permissions:
       contents: write # In order to allow tag creation and file deletion

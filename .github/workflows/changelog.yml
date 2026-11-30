@@ -1,0 +1,57 @@
+name: Changelog
+
+# Every pull request describes its change in a fragment under
+# release_docs/changes/ (see the README there) instead of editing
+# release_docs/CHANGELOG.md. This check validates the fragments and fails if a
+# pull request adds none, unless the pull request has the 'skip-changelog'
+# label. It runs on every pull request, without path filters, so that it can
+# be a required status check.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changelog:
+    name: Check changelog fragments
+    runs-on: ubuntu-latest
+    steps:
+      # Checks out the merge commit; HEAD^1 is the base branch it merges into
+      - name: Get Sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # Prevents tokens from being written to Git config files
+          fetch-depth: 2
+
+      - name: Validate the changelog fragments
+        run: python3 bin/make_changelog --check
+
+      - name: Require a changelog fragment
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}
+        run: |
+          fragments=$(git diff --name-only --diff-filter=AMR HEAD^1 HEAD -- release_docs/changes/ \
+                      | grep -v '^release_docs/changes/README.md$' || true)
+          if [ -z "$fragments" ]; then
+            echo "::error::This pull request adds no changelog fragment. Describe the change in a new file under release_docs/changes/ (see release_docs/changes/README.md), or ask a maintainer to add the 'skip-changelog' label if no entry is needed."
+            exit 1
+          fi
+          echo "Changelog fragments in this pull request:"
+          echo "$fragments"
+
+      - name: Check that the generated block of CHANGELOG.md is not edited
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}
+        run: |
+          block() {
+            git show "$1:release_docs/CHANGELOG.md" \
+              | sed -n '/^<!-- BEGIN GENERATED CHANGELOG ENTRIES/,/^<!-- END GENERATED CHANGELOG ENTRIES/p'
+          }
+          if ! diff -u <(block HEAD^1) <(block HEAD); then
+            echo "::error::This pull request edits the generated entries in release_docs/CHANGELOG.md. Put the entry in a fragment under release_docs/changes/ instead (see release_docs/changes/README.md); the block is regenerated from the fragments."
+            exit 1
+          fi
