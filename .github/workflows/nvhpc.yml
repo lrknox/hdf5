@@ -3,6 +3,12 @@ name: hdf5 dev nvhpc
 # Triggers the workflow on a call from another workflow
 on:
   workflow_dispatch:
+    inputs:
+      build_mode:
+        description: "release vs. debug build"
+        type: choice
+        options: [Release, Debug]
+        default: Release
   workflow_call:
     inputs:
       build_mode:
