@@ -2,6 +2,7 @@ name: hdf5 dev nvhpc
 
 # Triggers the workflow on a call from another workflow
 on:
+  workflow_dispatch:
   workflow_call:
     inputs:
       build_mode:
@@ -20,8 +21,8 @@ jobs:
     name: "nvhpc ${{ inputs.build_mode }}"
     runs-on: ubuntu-latest
     env:
-      NVERDOT: "26.9"
-      NVERDASH: "26-9"
+      NVERDOT: "26.11"
+      NVERDASH: "26-11"
       # CI stabilization: GitHub-hosted runners have no real InfiniBand, and the
       # Open MPI bundled with NVIDIA HPC-X sometimes has UCX select a
       # non-functional verbs interface (e.g. ud_verbs/mana_0), causing
