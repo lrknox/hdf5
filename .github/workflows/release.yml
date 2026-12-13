@@ -58,14 +58,14 @@ jobs:
       sha: ${{ steps.commit.outputs.SHA }}
     steps:
       - name: Get Sources
-        if: ${{ github.repository_owner == 'HDFGroup' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch }}
+        if: ${{ github.repository_owner == 'lrknox' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref_name }}
           persist-credentials: false # The push step passes the token itself
 
       - name: Assemble CHANGELOG.md
-        if: ${{ github.repository_owner == 'HDFGroup' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch }}
+        if: ${{ github.repository_owner == 'lrknox' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch }}
         run: |
           if [ -f release_docs/towncrier.toml ]; then
             grep -qx '<!-- towncrier release notes start -->' release_docs/CHANGELOG.md && grep -qx '<!-- towncrier release notes end -->' release_docs/CHANGELOG.md || { echo '::error file=release_docs/CHANGELOG.md::towncrier markers missing'; exit 1; }
@@ -84,7 +84,7 @@ jobs:
       # step cannot see the token
       - name: Commit and push CHANGELOG.md
         id: commit
-        if: ${{ github.repository_owner == 'HDFGroup' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch }}
+        if: ${{ github.repository_owner == 'lrknox' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch }}
         env:
           BRANCH: ${{ github.ref_name }}
           GH_TOKEN: ${{ github.token }}
